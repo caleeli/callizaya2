@@ -72,7 +72,7 @@ link_or_install_package() {
       cd "$PM_DIR"
       composer config "repositories.${pkg_name}" \
         "{\"type\":\"path\",\"url\":\"${pkg_dir}\",\"options\":{\"symlink\":true}}"
-      composer require "processmaker/${pkg_name}:@dev"
+      composer require "processmaker/${pkg_name}:@dev" -W
     )
   fi
 }
