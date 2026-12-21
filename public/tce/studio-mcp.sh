@@ -79,8 +79,8 @@ link_or_install_package() {
 
 # ProcessMaker branch
 cd "$PM_DIR"
-git checkout $PROCESSMAKER_BRANCH
-git pull
+#git checkout $PROCESSMAKER_BRANCH
+#git pull
 
 # Installation steps
 
