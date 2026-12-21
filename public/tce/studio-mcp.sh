@@ -42,6 +42,33 @@ _sync_package_repo() {
   fi
 }
 
+# Revisa si la variable existe en .env y la agrega o actualiza con el valor indicado.
+# Uso: set_env_var <VAR> <value> [env_file]
+set_env_var() {
+  local var="${1:?Uso: set_env_var <VAR> <value> [env_file]}"
+  local value="${2:?Uso: set_env_var <VAR> <value> [env_file]}"
+  local env_file="${3:-${PM_DIR}/.env}"
+
+  if [ ! -f "$env_file" ]; then
+    echo "❌ No existe ${env_file}"
+    return 1
+  fi
+
+  local escaped
+  escaped=$(printf '%s' "$value" | sed -e 's/[\/&]/\\&/g')
+
+  if grep -qE "^${var}=" "$env_file" 2>/dev/null; then
+    sed -i "s|^${var}=.*|${var}=${escaped}|" "$env_file"
+    echo "✅ ${var} actualizado a ${value}"
+  else
+    if [ -s "$env_file" ] && [ "$(tail -c1 "$env_file" | wc -l)" -eq 0 ]; then
+      printf '\n' >> "$env_file"
+    fi
+    printf '%s=%s\n' "$var" "$value" >> "$env_file"
+    echo "✅ ${var} agregado como ${value}"
+  fi
+}
+
 # Linkea, actualiza o instala un paquete en /opt/processmaker desde /opt/packages.
 # Uso: link_or_install_package <package_name> [branch] [repo_url]
 link_or_install_package() {
@@ -90,6 +117,9 @@ link_or_install_package "mcp-studio" "main"
 cd "$PM_DIR"
 php artisan package-projects:install
 php artisan mcp-studio:install
+
+set_env_var "PM_STUDIO_MCP_ENABLED" "true" "${PM_DIR}/.env"
+set_env_var "PM3_TO_PM4_MIGRATION_ENABLED" "true" "${PM_DIR}/.env"
 
 php artisan config:clear
 php artisan config:cache
